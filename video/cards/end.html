@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>End screen</title><link rel="stylesheet" href="base.css">
+<style>
+  /* YouTube places its end-screen elements (subscribe + one video) in the lower half; keep it calm there. */
+  .top { position: absolute; left: 0; right: 0; top: 120px; text-align: center; }
+  .top .logo { font-size: 110px; }
+  .top .url { margin-top: 18px; font-size: 34px; color: var(--accent2); }
+  .top .tag { margin-top: 14px; font-size: 26px; color: var(--muted); }
+  .thanks { position: absolute; left: 0; right: 0; bottom: 56px; text-align: center; font-size: 22px; color: #5c6673; }
+</style></head>
+<body>
+<div class="top in" data-at="0.2">
+  <div class="logo">epub<b>2</b>ear</div>
+  <div class="url mono">github.com/Fgkl10/epub2ear</div>
+  <div class="tag">Free · offline · MIT licensed</div>
+</div>
+<div class="thanks in" data-at="1.0">Thanks for watching</div>
+<script src="params.js"></script>
+</body></html>

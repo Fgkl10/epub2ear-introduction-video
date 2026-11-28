@@ -1,0 +1,5 @@
+# Video pipeline: tools, downloads, captures, the server's data (holds the pairing token) and renders
+video/.venv/
+video/build/
+out/
+__pycache__/

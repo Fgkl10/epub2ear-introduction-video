@@ -12,6 +12,7 @@ The output folder gets S01.wav, S02.wav, ... and durations.txt with each shot's 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import wave
 from pathlib import Path
@@ -51,6 +52,8 @@ def main() -> None:
     ap.add_argument("--pause", type=float, default=0.3, help="seconds of silence between sentences")
     ap.add_argument("--out", type=Path, default=Path("vo"))
     ap.add_argument("--only", help="comma-separated shot ids to regenerate, e.g. S03,S07")
+    ap.add_argument("--timings", action="store_true",
+                    help="also write S01.json, ... with each sentence's start and end in seconds (for captions)")
     args = ap.parse_args()
 
     only = set(args.only.split(",")) if args.only else None
@@ -63,11 +66,16 @@ def main() -> None:
     for shot, text in read_shots(args.script):
         if only and shot not in only:
             continue
-        parts = []
+        parts, timings, pos = [], [], 0
         for sentence in filter(None, (s.strip() for s in SENTENCE_END.split(text))):
-            parts += [tts.synth(sentence, args.voice, args.speed), gap]
+            clip = tts.synth(sentence, args.voice, args.speed)
+            timings.append({"text": sentence, "start": pos / rate, "end": (pos + len(clip)) / rate})
+            pos += len(clip) + len(gap)
+            parts += [clip, gap]
         audio = np.concatenate(parts[:-1]) if parts else np.zeros(0, dtype=np.float32)
         write_wav(args.out / f"{shot}.wav", audio, rate)
+        if args.timings:
+            (args.out / f"{shot}.json").write_text(json.dumps(timings, ensure_ascii=False, indent=1), encoding="utf-8")
         lengths[shot] = len(audio) / rate
         print(f"{shot}: {lengths[shot]:.1f} s")
 

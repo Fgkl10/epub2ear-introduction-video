@@ -1,0 +1,10 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Phone frame</title><link rel="stylesheet" href="base.css">
+<style>
+  /* Laid over a phone recording placed at 735,40 (450x1000 px in the 1080p frame): everything but the rounded screen
+     is filled, so the recording's square corners disappear. 1 CSS px = 1.25 video px. */
+  html, body { background: transparent !important; }
+  .hole { position: absolute; left: 588px; top: 32px; width: 360px; height: 800px; border-radius: 34px;
+          box-shadow: 0 0 0 9px #222932, 0 0 0 11px #3a4452, 0 0 0 3000px #0f1216; }
+</style></head>
+<body><div class="hole"></div></body></html>

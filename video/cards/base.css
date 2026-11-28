@@ -1,0 +1,52 @@
+/* Shared look for the video's cards and caption overlays. Cards are recorded at 1536x864 CSS px (x1.25 = 1080p). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=block');
+
+:root {
+  --bg: #0f1216;
+  --bg2: #161b22;
+  --panel: #1c222b;
+  --line: #2b3440;
+  --fg: #f2f4f7;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent2: #7cc4ff;
+  --ok: #3ecf8e;
+  --red: #ef4444;
+  --paper: #f6f1e7;
+  --ink: #23201b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1536px; height: 864px; overflow: hidden; }
+body {
+  background: radial-gradient(1200px 700px at 30% 20%, #18202b 0%, var(--bg) 60%);
+  color: var(--fg);
+  font-family: Inter, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+.center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+
+/* Animations wait while the page loads; the renderer removes .hold when recording starts, so t=0 is the first frame. */
+body.hold *, body.hold *::before, body.hold *::after { animation-play-state: paused !important; }
+
+/* Things that appear at a time given in the URL: style="--at: 2.4s" */
+.in { opacity: 0; animation: in .45s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--at, 0s); }
+.pop { opacity: 0; animation: pop .45s cubic-bezier(.2,.9,.3,1.2) forwards; animation-delay: var(--at, 0s); }
+.out { animation: out .35s ease forwards; animation-delay: var(--at, 0s); }
+@keyframes in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes out { to { opacity: 0; transform: translateY(-12px); } }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 20px; border-radius: 999px;
+  background: rgba(22, 27, 34, .88); border: 1px solid rgba(255,255,255,.12);
+  color: var(--fg); font-weight: 600; font-size: 24px; letter-spacing: .1px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.35);
+  backdrop-filter: blur(6px);
+}
+.chip.accent { background: rgba(79, 140, 255, .92); border-color: transparent; color: #fff; }
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); }
+.tick::before { content: '✓'; color: var(--ok); font-weight: 800; margin-right: 2px; }
+.logo { font-weight: 800; letter-spacing: -2px; }
+.logo b { color: var(--accent); font-weight: 800; }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Why I built it</title><link rel="stylesheet" href="base.css">
+<style>
+  .wrap { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0 110px; gap: 60px; }
+  /* a stack of books, drawn */
+  .books { position: relative; height: 520px; }
+  .book { position: absolute; left: 50%; height: 62px; border-radius: 6px; transform: translateX(-50%);
+          box-shadow: inset 0 -6px 0 rgba(0,0,0,.18), 0 6px 18px rgba(0,0,0,.35); }
+  .book::after { content: ''; position: absolute; left: 18px; right: 18px; top: 26px; height: 6px; background: rgba(255,255,255,.35); border-radius: 3px; }
+  .eye { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font-size: 64px; opacity: .9; }
+  .say { font-size: 50px; font-weight: 700; line-height: 1.2; letter-spacing: -.5px; }
+  .say em { font-style: normal; color: var(--accent2); }
+  .sub { margin-top: 22px; font-size: 30px; color: var(--muted); }
+  .price { margin-top: 34px; width: 470px; padding: 26px 30px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .price .t { font-size: 22px; color: var(--muted); } .price .n { font-size: 40px; font-weight: 800; margin-top: 6px; }
+  .price .n span { font-size: 22px; color: var(--muted); font-weight: 500; }
+  .price .lock { margin-top: 14px; font-size: 20px; color: var(--muted); }
+  .mock { font-size: 15px; color: #5c6673; margin-top: 10px; }
+  .chips { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+  .chip { font-size: 24px; }
+  .chip b { color: #ffb4b4; font-weight: 700; }
+  .phase2 { position: absolute; inset: 0; }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="books">
+    <div class="eye in" data-at="0.6">👀</div>
+    <div class="book in" data-at="0.0" style="bottom:0;width:380px;background:#8b5e3c"></div>
+    <div class="book in" data-at="0.1" style="bottom:66px;width:340px;background:#2f5d8a"></div>
+    <div class="book in" data-at="0.2" style="bottom:132px;width:400px;background:#6b2f3a"></div>
+    <div class="book in" data-at="0.3" style="bottom:198px;width:320px;background:#3f6b4a"></div>
+    <div class="book in" data-at="0.4" style="bottom:264px;width:360px;background:#c08a2d"></div>
+    <div class="book in" data-at="0.5" style="bottom:330px;width:300px;background:#4a4f8a"></div>
+  </div>
+  <div>
+    <div class="say in" data-at="0.2">I read every day.<br><em>My eyes can't do hours of it.</em></div>
+    <div class="sub in" data-at="a">So: listen instead.</div>
+    <div class="price pop" data-at="b">
+      <div class="t">Reader Premium</div>
+      <div class="n">$11.99 <span>/ month</span></div>
+      <div class="lock">🔒 Natural voices · Unlimited books</div>
+      <div class="mock">Mock-up for illustration</div>
+    </div>
+    <div class="chips">
+      <div class="chip in" data-at="b+0.9">Good apps: <b>subscription</b></div>
+      <div class="chip in" data-at="b+2.2">Audiobooks: <b>paid</b></div>
+      <div class="chip in" data-at="b+3.6">Free human narration: <b>rare</b></div>
+    </div>
+  </div>
+</div>
+<script src="params.js"></script>
+</body></html>

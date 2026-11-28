@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tech stack</title><link rel="stylesheet" href="base.css">
+<style>
+  .wrap { position: absolute; inset: 0; padding: 80px 90px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; align-content: center; }
+  .col { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 30px 30px 34px; }
+  .col h3 { font-size: 26px; font-weight: 700; margin-bottom: 22px; }
+  .item { font-size: 24px; padding: 14px 0; border-top: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+  .item b { color: var(--fg); }
+  .col.hot { animation: in .45s cubic-bezier(.2,.7,.2,1) forwards, hot .4s forwards;
+             animation-delay: var(--at), calc(var(--at) + .5s); }
+  @keyframes hot { to { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79,140,255,.25); } }
+  .no { color: var(--red); }
+  .ok { color: var(--ok); }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="col in" data-at="o+0.1"><h3>🖥️ PC</h3>
+    <div class="item"><b>Python</b> · local only</div>
+    <div class="item"><b>FastAPI</b> + <b>OpenAPI</b></div>
+    <div class="item"><b>Kokoro-82M</b> on your GPU</div></div>
+  <div class="col in hot" data-at="o+0.3"><h3>📱 Android</h3>
+    <div class="item"><b>Kotlin</b></div>
+    <div class="item"><b>Jetpack Compose</b></div>
+    <div class="item"><b>Media3</b> player</div></div>
+  <div class="col in hot" data-at="a"><h3>🔓 No Google</h3>
+    <div class="item in" data-at="o+0.5"><span class="no">✕</span> Play Services</div>
+    <div class="item in" data-at="a"><span class="ok">✓</span> <b>ZXing</b> QR scanning</div>
+    <div class="item in" data-at="a+1.2"><span class="ok">✓</span> Runs on <b>de-Googled</b> phones</div></div>
+</div>
+<script src="params.js"></script>
+</body></html>

@@ -120,23 +120,23 @@ What it does
 
 Chapters
 0:00 Demo
-0:13 Why I built it
-0:28 The footnote problem
-0:40 How it works
-0:56 Cleaning
-1:15 Review and Sigil
-1:30 Converting
-1:45 Pairing the phone
-2:03 Listening
-2:26 For developers
-2:54 Try it
+0:15 Why I built it
+0:29 The footnote problem
+0:41 How it works
+0:58 Cleaning
+1:19 Review and Sigil
+1:35 Converting
+1:50 Pairing the phone
+2:08 Listening
+2:31 For developers
+3:01 Try it
 
 Demo book: a public-domain edition from Standard Ebooks. Narration generated with Kokoro.
 
 #opensource #tts #audiobooks
 ```
 
-Update the chapter times after the edit. YouTube needs the first one at 0:00, at least three chapters, and each at least 10 seconds long.
+These times are from the rendered cut (`video/build.py` writes them to `out/epub2ear-youtube-en.chapters.txt`); update them if the edit changes. YouTube needs the first one at 0:00, at least three chapters, and each at least 10 seconds long.
 
 **Tags:** epub2ear, ebook to audiobook, text to speech, Kokoro TTS, open source, self-hosted, offline, Android app, FastAPI, Python, Kotlin, Jetpack Compose, audiobook, EPUB, de-Googled, accessibility
 
@@ -162,7 +162,8 @@ The narration lives in `docs/vo_en.txt` next to this script, word for word the s
 | `--voice` | `af_heart` (default). Try `am_michael` or `bm_george` with the voice preview on the Convert tab first |
 | `--speed` | 1.0; 1.05 if the cut feels slow |
 | `--pause` | Gap between sentences, 0.3 s by default |
+| `--timings` | Also write `S01.json` … with each sentence's start and end, used for the captions and cuts |
 
-The script was checked with a fake TTS (sentence split, WAV output, `--only`), not with the real model, so listen to the whole track once. Words to check: "ZXing", "four-oh-one", "de-Googled". If Kokoro trips on one, rewrite that phrase in `vo_en.txt` (for example "the open-source ZXing library" → "an open-source QR library") and keep the original wording in the captions.
+The script has run on the real Kokoro model (`af_heart`, 3:11 of narration for S01–S11), but nobody has listened to the result yet, so listen to the whole track once. Words to check: "ZXing", "four-oh-one", "de-Googled". If Kokoro trips on one, rewrite that phrase in `vo_en.txt` (for example "the open-source ZXing library" → "an open-source QR library") and keep the original wording in the captions.
 
 **Recording your own voice later:** record shot by shot and save each take under the same name (`S01.wav` …). Swap the files on the timeline and nudge the picture to fit. Your own reading will likely run slower, so expect about 4 minutes in total, still inside the 3–5 minute target. A mix also works: your own voice for the story in S01–S03, Kokoro for the rest, with a caption in S04 saying "From here on, the voice is Kokoro". Update "Narration generated with Kokoro" in the description to match.

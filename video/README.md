@@ -1,0 +1,56 @@
+# Promo video pipeline
+
+Builds the YouTube cut described in `docs/epub2ear promo video script (YouTube, English).md`:
+`out/epub2ear-youtube-en.mp4` (1080p30, −14 LUFS), `out/epub2ear-youtube-en.srt` and
+`out/epub2ear-youtube-en.chapters.txt` (paste into the description).
+
+The epub2ear repo (`E:\Project\ebook-convert-to-audio`, or `EPUB2EAR_REPO`) is only read: its server and
+`make_vo.py` run with `EBOOK_AUDIO_DATA=video/build/data`, no `.pyc` files and Hugging Face offline (`env.py`).
+
+| File | What it does |
+| --- | --- |
+| `env.py` | Paths and the environment for running the app without writing into its repo |
+| `capture_web.py` | Records the web page and GitHub pages (R02–R08, R12–R14, Mermaid) with headless Chromium |
+| `edit_sigil.py` | Removes the "Imprint" chapter from the cleaned book and grabs Sigil before/after (its own window only) |
+| `capture_phone.py` | Records the phone scenes (R08ph, R09–R11) on the emulator |
+| `phone.py` | adb helpers: taps, finding text on screen, `screenrecord` |
+| `recorder.py` | Screencast recorder used for captures and cards; blurs the QR code and addresses |
+| `cards/*.html` | The animated title, diagram and end cards, and the caption chips; timings come from the URL |
+| `shots.json` | The cut: which clip or card plays when, the caption chips, anchored to narration sentences |
+| `build.py` | Narration → cards → one file per shot → the final MP4, SRT and chapters |
+
+## Build
+
+```
+python -m venv video\.venv
+video\.venv\Scripts\python -m pip install playwright pillow
+video\.venv\Scripts\python -m playwright install chromium
+video\.venv\Scripts\python video\build.py            # --vo to regenerate the narration, --only S05 to redo shots
+```
+
+`build.py` reuses the captures in `video/build/caps`. Change a line in `docs/vo_en.txt` → `build.py --vo`: cuts and
+card timings follow the new sentence times, since `shots.json` anchors to sentences (`s2` = start of sentence 2).
+
+## Re-recording the footage
+
+1. Server, with its own data folder (the QR code points at the emulator's host address):
+   `cd video\build\data` then
+   `set EBOOK_AUDIO_DATA=%CD%& set PYTHONDONTWRITEBYTECODE=1& set HF_HUB_OFFLINE=1& <epub2ear>\.venv\Scripts\python -m desktop.server --advertise 10.0.2.2`
+2. Demo book: Standard Ebooks' *The Prince* (W. K. Marriott) in `video/build/book/`, unzipped to `book/unz/` for R03.
+3. `capture_web.py` (all web scenes), then `edit_sigil.py`, then `capture_web.py --only R05b`. R07 converts
+   chapter XII; afterwards approve the whole book on the page so the phone has something to play.
+4. Phone (AVD `promo`, API 34 AOSP image, no Google services): boot it, then `capture_phone.py`. It installs
+   the APK, pairs by pasting the link from `/api/v1/info` (recording starts only after pairing: the link holds
+   the token), downloads the book and records R08ph and R09–R11. It was assembled from steps that each worked
+   when the first cut was made, but has not been run end to end yet.
+
+## Known gaps
+
+- No music. The end screen (S12, 15 s) is silent; add a licensed track there if you want one.
+- S08 doesn't show a camera scan: the emulator's virtual camera couldn't be aimed at the QR code, so the phone was
+  paired by pasting the link off-camera. The cut shows the blurred QR code → the library appearing → the ZeroTier
+  switch.
+- The phone is an emulator: stock AOSP lock screen, and an emulator notice ("Serial console enabled") is visible
+  in the quick-settings shot (R11).
+- The Sigil clips are stills of Sigil's window before and after the edit; the edit itself was scripted.
+- The narration has not been checked by ear here. Words to listen for: ZXing, four-oh-one, de-Googled.

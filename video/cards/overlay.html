@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Caption chips</title><link rel="stylesheet" href="base.css">
+<style>
+  html, body { background: transparent !important; }
+  .bar { position: absolute; left: 60px; right: 60px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .bottom { bottom: 44px; } .top { top: 36px; } .left { left: 60px; right: auto; flex-direction: column; align-items: flex-start; top: 50%; transform: translateY(-50%); }
+  .right { left: auto; right: 60px; flex-direction: column; align-items: flex-end; top: 50%; transform: translateY(-50%); }
+  .tl { left: 60px; right: auto; top: 36px; } .tr { left: auto; right: 60px; top: 36px; }
+  .chip { font-size: 26px; }
+  .big { font-size: 40px; padding: 16px 34px; }
+</style></head>
+<body>
+<div class="bar" id="bar"></div>
+<script>
+  // ?pos=bottom|top|left|right&big=1&c=First chip&c=*Accent chip&c=✓Ticked chip
+  const q = new URLSearchParams(location.search);
+  const bar = document.getElementById('bar');
+  bar.classList.add(q.get('pos') || 'bottom');
+  for (let t of q.getAll('c')) {
+    const d = document.createElement('div');
+    d.className = 'chip' + (q.get('big') ? ' big' : '');
+    if (t.startsWith('*')) { d.classList.add('accent'); t = t.slice(1); }
+    if (t.startsWith('✓')) { d.classList.add('tick'); t = t.slice(1); }
+    if (t.startsWith('`')) { d.classList.add('mono'); t = t.slice(1); }
+    d.textContent = t;
+    bar.appendChild(d);
+  }
+</script>
+</body></html>

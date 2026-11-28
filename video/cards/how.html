@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>How it works</title><link rel="stylesheet" href="base.css">
+<style>
+  .title { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .title .logo { font-size: 150px; }
+  .title .sub { font-size: 40px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+  .title.out { animation-delay: var(--at); }
+  .dia { position: absolute; inset: 0; padding: 90px 80px 0; display: grid; grid-template-columns: 1fr 210px 360px; gap: 0; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 26px 28px 30px; }
+  .panel h3 { font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+  .panel h3 small { font-size: 18px; color: var(--muted); font-weight: 500; }
+  .steps { display: flex; gap: 14px; margin-top: 24px; align-items: center; }
+  .step { flex: 1; text-align: center; padding: 20px 8px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line);
+          font-size: 21px; font-weight: 600; color: var(--muted); animation: lit .4s forwards; animation-delay: var(--at); }
+  .step i { display: block; font-style: normal; font-size: 30px; margin-bottom: 8px; }
+  .arrow { color: #4b5563; font-size: 26px; }
+  @keyframes lit { to { color: var(--fg); border-color: var(--accent); background: rgba(79,140,255,.14); } }
+  .link { display: grid; place-items: center; height: 220px; position: relative; }
+  .wire { position: absolute; left: 10px; right: 10px; top: 110px; height: 4px; background: repeating-linear-gradient(90deg, var(--accent) 0 14px, transparent 14px 26px);
+          background-size: 52px 4px; animation: flow 1s linear infinite; opacity: .9; }
+  @keyframes flow { to { background-position: 52px 0; } }
+  .link span { position: absolute; top: 140px; font-size: 19px; color: var(--muted); font-weight: 600; }
+  .phone { width: 300px; height: 560px; margin: 0 auto; border-radius: 42px; border: 3px solid #3a4452; background: #0b0e12; padding: 26px 18px; position: relative; }
+  .phone .row { height: 14px; border-radius: 7px; background: #263040; margin: 12px 0; }
+  .phone .row.hl { background: rgba(79,140,255,.55); }
+  .phone .play { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); width: 74px; height: 74px; border-radius: 50%; background: var(--accent);
+                 display: grid; place-items: center; font-size: 30px; }
+  .phone .off { position: absolute; top: 12px; right: 22px; font-size: 18px; }
+  .ph-panel { text-align: center; }
+  .ph-panel h3 { justify-content: center; margin-bottom: 16px; }
+  .chips { position: absolute; left: 80px; right: 80px; bottom: 70px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .term { margin-top: 22px; background: #0a0d11; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: 17px; line-height: 1.55; color: #c9d1d9; }
+  .term .p { color: var(--ok); }
+</style></head>
+<body>
+<div class="title out" data-at="a">
+  <div class="pop" data-at="0">
+    <div class="logo">epub<b>2</b>ear</div>
+    <div class="sub">EPUB → ear</div>
+  </div>
+</div>
+<div class="dia in" data-at="a">
+  <div class="panel">
+    <h3>🖥️ Your PC <small>Python · FastAPI · web page</small></h3>
+    <div class="steps">
+      <div class="step" data-at="a+0.6"><i>🧹</i>Clean</div><div class="arrow">→</div>
+      <div class="step" data-at="a+1.4"><i>👁️</i>Review</div><div class="arrow">→</div>
+      <div class="step" data-at="b"><i>🗣️</i>Kokoro TTS</div><div class="arrow">→</div>
+      <div class="step" data-at="b+2.5"><i>📚</i>Library</div>
+    </div>
+    <div class="term mono in" data-at="a+0.3">
+      <div><span class="p">&gt;</span> ebook-server</div>
+      <div>&nbsp;&nbsp;On this PC:&nbsp;&nbsp; http://localhost:8000</div>
+      <div>&nbsp;&nbsp;Phone:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; scan the QR code at http://localhost:8000</div>
+    </div>
+  </div>
+  <div class="link in" data-at="c"><div class="wire"></div><span>Wi-Fi or VPN</span></div>
+  <div class="ph-panel in" data-at="c">
+    <div class="panel" style="padding:20px 18px 24px">
+      <h3>📱 Android app</h3>
+      <div class="phone">
+        <div class="off">✈️</div>
+        <div class="row" style="width:70%"></div><div class="row"></div><div class="row hl"></div><div class="row hl" style="width:80%"></div>
+        <div class="row"></div><div class="row" style="width:90%"></div><div class="row"></div><div class="row" style="width:60%"></div>
+        <div class="play">▶</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="chips">
+  <div class="chip accent in" data-at="a+1.0">PC: clean + synthesize</div>
+  <div class="chip in" data-at="b">Kokoro-82M · Apache-2.0</div>
+  <div class="chip in" data-at="b+3.0">PDF and TXT work too</div>
+  <div class="chip accent in" data-at="c+0.4">Phone: play offline</div>
+</div>
+<script src="params.js"></script>
+</body></html>
