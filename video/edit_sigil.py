@@ -1,15 +1,17 @@
-"""The Sigil step of S06: remove the "Imprint" chapter from the cleaned book and record Sigil showing it before
-and after.
+"""The Sigil step of S06: make one edit to the cleaned book and record Sigil showing it before and after.
+English (The Prince): remove the "Imprint" chapter. Chinese (《呐喊》, --lang zh): fix a typo in the preface's first
+paragraph, 「牵著己逝」 -> 「牵着已逝」 (the Gutenberg text has 己 for 已), which is on the page Sigil opens.
 
 The edit itself is scripted (driving Sigil's GUI by keystrokes is unreliable); Sigil opens the real files, so what
 is shown is the book as it was downloaded and as it is uploaded. Sigil opens behind other windows; only its own
 window is captured (PrintWindow), never the screen.
 
-    video\\.venv\\Scripts\\python video\\edit_sigil.py
-Then:  video\\.venv\\Scripts\\python video\\capture_web.py --only R05b
+    video\\.venv\\Scripts\\python video\\edit_sigil.py [--lang zh]
+Then:  video\\.venv\\Scripts\\python video\\capture_web.py [--lang zh] --only R05b
 """
 from __future__ import annotations
 
+import argparse
 import ctypes
 import ctypes.wintypes as wt
 import re
@@ -19,12 +21,28 @@ import zipfile
 
 from PIL import Image
 
-from env import BUILD, CAPS
+from env import BUILD, CAPS, CAPS_ZH
 
 SIGIL = r"C:\Program Files\Sigil\Sigil.exe"
 SRC = BUILD / "edit" / "the-prince.std.epub"
 DST = BUILD / "edit" / "the-prince.edited.std.epub"
 DROP = "text/ch000.xhtml"  # the Standard Ebooks imprint, which nobody wants read aloud
+
+
+def fix_typo_zh(src, dst) -> None:
+    old, new = "牵著己逝", "牵着已逝"
+    hits = 0
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w") as zout:
+        for info in zin.infolist():
+            data = zin.read(info)
+            if info.filename.endswith("ch000.xhtml"):
+                text = data.decode("utf-8")
+                hits = text.count(old)
+                data = text.replace(old, new).encode("utf-8")
+            zout.writestr(info, data, zipfile.ZIP_STORED if info.filename == "mimetype" else zipfile.ZIP_DEFLATED)
+    if hits != 1:
+        raise SystemExit(f"expected the typo once in the preface, found it {hits} times")
+    print(f"  wrote {dst.name}")
 
 
 def remove_imprint() -> None:
@@ -116,8 +134,18 @@ def record_sigil(book, out, seconds: float = 6) -> None:
 
 
 if __name__ == "__main__":
-    if not SRC.exists():
-        raise SystemExit(f"{SRC} is missing: run capture_web.py --only R05a first.")
-    remove_imprint()
-    record_sigil(SRC, CAPS / "R05s1.mp4")
-    record_sigil(DST, CAPS / "R05s2.mp4")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lang", choices=["en", "zh"], default="en")
+    args = ap.parse_args()
+    if args.lang == "zh":
+        src, dst, caps = BUILD / "edit" / "nahan.std.epub", BUILD / "edit" / "nahan.edited.std.epub", CAPS_ZH
+    else:
+        src, dst, caps = SRC, DST, CAPS
+    if not src.exists():
+        raise SystemExit(f"{src} is missing: run capture_web.py --only R05a first.")
+    if args.lang == "zh":
+        fix_typo_zh(src, dst)
+    else:
+        remove_imprint()
+    record_sigil(src, caps / "R05s1.mp4")
+    record_sigil(dst, caps / "R05s2.mp4")

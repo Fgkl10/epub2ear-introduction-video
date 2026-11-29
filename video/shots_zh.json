@@ -2,7 +2,8 @@
   "_doc": [
     "The Bilibili cut, same format as shots.json. Captures are looked up in build/caps_zh first (UI in Simplified Chinese),",
     "then build/caps (pages that look the same in both cuts: GitHub, the Mermaid page, R03a's raw EPUB page).",
-    "A capture listed in 'todo' that doesn't exist yet is drawn as a labelled placeholder (cards/todo.html)."
+    "A capture listed in 'todo' that doesn't exist yet is drawn as a labelled placeholder (cards/todo.html).",
+    "R03b (the cleaned chapter next to R03a) is the English book's, from build/caps, as the doc's footnote demo is English."
   ],
   "script": "vo_zh.txt",
   "voice": "zm_yunxi",
@@ -10,19 +11,7 @@
   "name": "epub2ear-bilibili-zh",
   "caps": ["caps_zh", "caps"],
   "captions": {"E pub to ear": "epub2ear"},
-  "todo": {
-    "R02": "「清洗」标签页：上传《呐喊》，等它清洗完",
-    "R03b": "清洗后的章节正文（和 R03a 同一章，脚注号消失）",
-    "R04": "审核页：清洗报告、「需要人工检查」、展开一章",
-    "R05a": "下载清洗后的 .std.epub",
-    "R05s1": "Sigil 打开《呐喊》（改之前）",
-    "R05s2": "Sigil 里改好一处（改之后）",
-    "R05b": "传回网页，显示「已编辑」",
-    "R06": "「转换」标签页：选语言、选声音、▶ 试听",
-    "R07": "勾一章 → 批准并转换 → 取消 → 再批准，进度接着走",
-    "R08pc": "网页二维码（打码）和「其他地址」里的 ZeroTier",
-    "R12": "localhost:8000/docs 接口文档（等新版 API 定了再录）"
-  },
+  "todo": {},
   "lead": 0.15,
   "tail": 0.35,
   "shots": [
@@ -59,17 +48,19 @@
     ]},
     {"id": "S06", "title": "审核和 Sigil", "segments": [
       {"src": "R04", "from": 0.5, "speed": 1.3, "layout": "web", "to": "s1"},
-      {"src": "R05a", "from": 1.0, "speed": 2, "layout": "web", "to": "s1+1.6"},
-      {"src": "R05s1", "from": 0, "layout": "web", "to": "s1+2.8"},
-      {"src": "R05s2", "from": 0, "layout": "web", "to": "s1+4.0"},
+      {"src": "R05a", "from": 1.0, "speed": 2, "layout": "web", "to": "s1+1.2"},
+      {"src": "R05s1", "from": 0, "layout": "zoom", "crop": [1180, 200, 740, 416], "to": "s1+2.4"},
+      {"src": "R05s2", "from": 0, "layout": "zoom", "crop": [1180, 200, 740, 416], "to": "s1+3.8"},
       {"src": "R05b", "from": 0.5, "speed": 1.4, "layout": "web"}
     ], "overlays": [
       {"chips": ["*先审核，再转换"], "pos": "bottom", "at": 0.4, "to": "s1-0.1"},
-      {"chips": ["Sigil：开源 EPUB 编辑器"], "pos": "bottom", "at": "s1+1.7"}
+      {"chips": ["Sigil：开源 EPUB 编辑器"], "pos": "bottom", "at": "s1+1.3", "to": "s1+2.35"},
+      {"chips": ["Sigil：开源 EPUB 编辑器", "*改错字：己逝 → 已逝"], "pos": "bottom", "at": "s1+2.45", "to": "s1+3.75"},
+      {"chips": ["✓传回网页：已编辑"], "pos": "bottom", "at": "s1+3.9"}
     ]},
     {"id": "S07", "title": "转换", "segments": [
       {"src": "R06", "from": 1.2, "speed": 2.3, "layout": "web", "to": "s1"},
-      {"src": "R07", "from": 0, "speed": 7.3, "layout": "web"}
+      {"src": "R07", "from": 0, "speed": 3.4, "layout": "web"}
     ], "overlays": [
       {"chips": ["中英文都支持，繁体书也行", "*▶ 试听"], "pos": "bottom", "at": 0.3, "to": "s1-0.1"},
       {"chips": ["先转一章试试"], "pos": "bottom", "at": "s1+0.1", "to": "s2-0.1"},

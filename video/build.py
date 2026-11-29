@@ -276,6 +276,7 @@ def main() -> None:
     ap.add_argument("--cut", choices=list(CUTS), default="en", help="en: YouTube (shots.json), zh: Bilibili (shots_zh.json)")
     ap.add_argument("--vo", action="store_true", help="regenerate the narration")
     ap.add_argument("--only", help="comma-separated shots to rebuild (others are reused)")
+    ap.add_argument("--no-music", action="store_true", help="narration only, no background music")
     args = ap.parse_args()
 
     spec = json.loads((VIDEO / CUTS[args.cut]).read_text(encoding="utf-8"))
@@ -321,9 +322,29 @@ def main() -> None:
     lst = RENDER / f"shots-{args.cut}.txt"
     lst.write_text("".join(f"file '{p.as_posix()}'\n" for p in parts), encoding="utf-8")
     final = OUT / f"{NAME}.mp4"
-    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-         "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
-         "-movflags", "+faststart", str(final)])
+    if args.no_music:
+        run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+             "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+             "-movflags", "+faststart", str(final)])
+    else:
+        # background music (make_music.py), fitted to this cut: its sections follow the shots, it ducks under every
+        # sentence. The narration is normalised on its own first, so loudnorm never lifts the music in the gaps.
+        import make_music
+        energy, spans, end_screen, t = [], [], None, 0.0
+        for i, s in enumerate(shots):
+            c = clocks[s["id"]]
+            energy.append((t, make_music.default_energy(i, len(shots), bool(s.get("silent")))))
+            if s.get("silent") and end_screen is None:
+                end_screen = t
+            spans += [(t + c.lead + x["start"], t + c.lead + x["end"]) for x in c.sentences]
+            t += c.length
+        music = RENDER / f"music-{args.cut}.wav"
+        make_music.render(music, t, energy, spans, end_screen, level_db=-25)
+        run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(music),
+             "-filter_complex", "[0:a]loudnorm=I=-14:TP=-2:LRA=11,aresample=48000[v];"
+             "[v][1:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.84:level=false[a]",
+             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+             "-movflags", "+faststart", str(final)])
 
     # captions and chapters from the real shot starts
     srt, chapters, t0, n = [], [], 0.0, 1

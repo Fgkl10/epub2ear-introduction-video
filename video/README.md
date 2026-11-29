@@ -5,8 +5,7 @@ Builds both cuts described in `docs/`:
 - **YouTube (English):** `shots.json` → `out/epub2ear-youtube-en.mp4` (1080p30, −14 LUFS), `.srt` and `.chapters.txt`
   (paste into the description).
 - **Bilibili (Chinese):** `shots_zh.json` → `out/epub2ear-bilibili-zh.mp4`, `.srt`, `.chapters.txt`. Narration is
-  `docs/vo_zh.txt` read by Kokoro `zm_yunxi`; the demo book is 鲁迅《呐喊》. **Draft:** the web-page shots (R02–R08pc,
-  R12) wait for the new web UI and show as labelled placeholders until they are recorded (`todo` in `shots_zh.json`).
+  `docs/vo_zh.txt` read by Kokoro `zm_yunxi`; the demo book is 鲁迅《呐喊》. Web page in 简体中文, phone in Chinese.
 
 The epub2ear repo (`E:\Project\ebook-convert-to-audio`, or `EPUB2EAR_REPO`) is only read: its server and
 `make_vo.py` run with `EBOOK_AUDIO_DATA=video/build/data`, no `.pyc` files and Hugging Face offline (`env.py`).
@@ -29,7 +28,7 @@ The epub2ear repo (`E:\Project\ebook-convert-to-audio`, or `EPUB2EAR_REPO`) is o
 
 ```
 python -m venv video\.venv
-video\.venv\Scripts\python -m pip install playwright pillow
+video\.venv\Scripts\python -m pip install playwright pillow numpy
 video\.venv\Scripts\python -m playwright install chromium
 video\.venv\Scripts\python video\build.py            # --vo to regenerate the narration, --only S05 to redo shots
 video\.venv\Scripts\python video\build.py --cut zh   # the Bilibili cut
@@ -46,22 +45,20 @@ card timings follow the new sentence times, since `shots.json` anchors to senten
 
 1. Server, with its own data folder (the QR code points at the emulator's host address):
    `cd video\build\data` then
-   `set EBOOK_AUDIO_DATA=%CD%& set PYTHONDONTWRITEBYTECODE=1& set HF_HUB_OFFLINE=1& <epub2ear>\.venv\Scripts\python -m desktop.server --advertise 10.0.2.2`
+   `set EBOOK_AUDIO_DATA=%CD%& set PYTHONDONTWRITEBYTECODE=1& set HF_HUB_OFFLINE=1& <epub2ear>\.venv\Scripts\python -m desktop.server --port 8010 --advertise 10.0.2.2`
+   Port 8010, not the app's default 8000, where someone may be running their own server with their own library
+   (`EPUB2EAR_PORT` changes it). `capture_web.py` refuses to record if the server holds books other than the demo book.
 2. Demo book: Standard Ebooks' *The Prince* (W. K. Marriott) in `video/build/book/`, unzipped to `book/unz/` for R03.
 3. `capture_web.py` (all web scenes), then `edit_sigil.py`, then `capture_web.py --only R05b`. R07 converts
-   chapter XII; afterwards approve the whole book on the page so the phone has something to play.
+   chapter XII; afterwards approve the whole book on the page so the phone has something to play. For the Bilibili
+   cut, restart the server with an empty data folder and run the same three with `--lang zh` (《呐喊》; the Sigil
+   edit fixes the typo 「己逝」→「已逝」 in the preface). R03 and the GitHub pages are shared and recorded only in English.
 4. Phone (AVD `promo`, API 34 AOSP image, no Google services): boot it, then `capture_phone.py`. It installs
    the APK, pairs by pasting the link from `/api/v1/info` (recording starts only after pairing: the link holds
    the token), downloads the book and records R08ph and R09–R11. It was assembled from steps that each worked
    when the first cut was made, but has not been run end to end yet.
 
-## The Bilibili cut: what's recorded, what waits
-
-Done (UI-independent): narration and timings, the Chinese cards (S01–S04, S09, S10, end card), the phone shots in
-Chinese (R08ph, R09–R11 in `caps_zh`), and the shared GitHub/Mermaid/R03a footage. Waiting for the new web UI: R02,
-R03b, R04, R05a/R05b and the Sigil stills of 《呐喊》 (R05s1/R05s2), R06, R07, R08pc, and R12 in case the API changes.
-When the UI is done, record them into `caps_zh` with the page in 简体中文 and 《呐喊》 as the book (the footnote
-split R03 keeps the English Standard Ebooks book, as the doc says), then `build.py --cut zh`.
+## The Bilibili cut
 
 Chinese phone shots, from scratch (server running as in step 1 below, emulator booted):
 
@@ -74,14 +71,22 @@ video\.venv\Scripts\python video\capture_phone.py --lang zh
 
 The `promo` AVD keeps the Chinese system language. Before English takes, switch it back:
 `adb root & adb shell "setprop persist.sys.locale en-US; setprop ctl.restart zygote"`.
-While any placeholder is used, the output is named `epub2ear-bilibili-zh-draft.*`. The phone's book was converted with
+While any placeholder is used (a recording in `todo` that doesn't exist yet), the output is named
+`epub2ear-bilibili-zh-draft.*`. The phone's book was converted with
 `zf_001` (the server lists only v1.1-zh voices once that model is installed); the narration is `zm_yunxi`. Neither is
 heard in the cut, which has no app audio. Words to check by ear in the Chinese narration: "E pub to ear", ZXing,
 FastAPI, GitHub Actions, APK.
 
+## Music
+
+`make_music.py` composes the background music from sine waves and noise (no samples, nothing to license): D major,
+90 BPM, pad, plucked arpeggio, bass, light drums, and a bell melody on the end screen. `build.py` renders it to the
+cut's length, builds it up shot by shot (sparse for the story, fuller from "how it works" on), ducks it about 10 dB
+under every sentence, and mixes it about 20 LU under the voice. `build.py --no-music` leaves it out;
+`make_music.py preview.wav` renders a 60 s sample. It has only been checked by measurement, not by ear.
+
 ## Known gaps
 
-- No music. The end screen (S12, 15 s) is silent; add a licensed track there if you want one.
 - S08 doesn't show a camera scan: the emulator's virtual camera couldn't be aimed at the QR code, so the phone was
   paired by pasting the link off-camera. The cut shows the blurred QR code → the library appearing → the ZeroTier
   switch.
@@ -90,5 +95,7 @@ FastAPI, GitHub Actions, APK.
   out (the Chinese R11 is clean), but the English R11 hasn't been re-recorded.
 - 《呐喊》's paragraphs are rebuilt from Gutenberg's hard-wrapped text; a paragraph that ends exactly at the wrap width
   runs into the next one (rare, and only visible in the player).
+- In the Bilibili cut, the "cleaned" half of the S05 split (R03b) is the English book on the English page: the doc
+  uses the English Standard Ebooks book for the footnote demo, and R03b is shared.
 - The Sigil clips are stills of Sigil's window before and after the edit; the edit itself was scripted.
 - The narration has not been checked by ear here. Words to listen for: ZXing, four-oh-one, de-Googled.

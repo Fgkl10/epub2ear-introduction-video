@@ -23,7 +23,7 @@ APK = EPUB2EAR / "android" / "app" / "build" / "outputs" / "apk" / "release" / "
 SDK = Path(os.environ.get("ANDROID_SDK_ROOT") or Path(os.environ["LOCALAPPDATA"]) / "Android" / "Sdk")
 ADB = SDK / "platform-tools" / "adb.exe"
 EMULATOR = SDK / "emulator" / "emulator.exe"
-PORT = 8000
+PORT = int(os.environ.get("EPUB2EAR_PORT", "8010"))  # not 8000: keep clear of a server someone else is running
 
 
 def app_env(**extra: str) -> dict[str, str]:
