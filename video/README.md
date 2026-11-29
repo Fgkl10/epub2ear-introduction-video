@@ -1,8 +1,12 @@
 # Promo video pipeline
 
-Builds the YouTube cut described in `docs/epub2ear promo video script (YouTube, English).md`:
-`out/epub2ear-youtube-en.mp4` (1080p30, −14 LUFS), `out/epub2ear-youtube-en.srt` and
-`out/epub2ear-youtube-en.chapters.txt` (paste into the description).
+Builds both cuts described in `docs/`:
+
+- **YouTube (English):** `shots.json` → `out/epub2ear-youtube-en.mp4` (1080p30, −14 LUFS), `.srt` and `.chapters.txt`
+  (paste into the description).
+- **Bilibili (Chinese):** `shots_zh.json` → `out/epub2ear-bilibili-zh.mp4`, `.srt`, `.chapters.txt`. Narration is
+  `docs/vo_zh.txt` read by Kokoro `zm_yunxi`; the demo book is 鲁迅《呐喊》. **Draft:** the web-page shots (R02–R08pc,
+  R12) wait for the new web UI and show as labelled placeholders until they are recorded (`todo` in `shots_zh.json`).
 
 The epub2ear repo (`E:\Project\ebook-convert-to-audio`, or `EPUB2EAR_REPO`) is only read: its server and
 `make_vo.py` run with `EBOOK_AUDIO_DATA=video/build/data`, no `.pyc` files and Hugging Face offline (`env.py`).
@@ -12,12 +16,14 @@ The epub2ear repo (`E:\Project\ebook-convert-to-audio`, or `EPUB2EAR_REPO`) is o
 | `env.py` | Paths and the environment for running the app without writing into its repo |
 | `capture_web.py` | Records the web page and GitHub pages (R02–R08, R12–R14, Mermaid) with headless Chromium |
 | `edit_sigil.py` | Removes the "Imprint" chapter from the cleaned book and grabs Sigil before/after (its own window only) |
-| `capture_phone.py` | Records the phone scenes (R08ph, R09–R11) on the emulator |
+| `capture_phone.py` | Records the phone scenes (R08ph, R09–R11) on the emulator, English or Chinese (`--lang zh`) |
+| `make_book_zh.py` | Makes the Chinese demo book (《呐喊》, Gutenberg #27166 → Simplified, editor's notes left out) |
+| `load_book.py` | Uploads a book and converts some chapters through the API, without the web page |
 | `phone.py` | adb helpers: taps, finding text on screen, `screenrecord` |
 | `recorder.py` | Screencast recorder used for captures and cards; blurs the QR code and addresses |
-| `cards/*.html` | The animated title, diagram and end cards, and the caption chips; timings come from the URL |
-| `shots.json` | The cut: which clip or card plays when, the caption chips, anchored to narration sentences |
-| `build.py` | Narration → cards → one file per shot → the final MP4, SRT and chapters |
+| `cards/*.html` | The animated title, diagram and end cards (`zh-*` for Bilibili), the caption chips, and `todo.html` (placeholder); timings come from the URL |
+| `shots.json`, `shots_zh.json` | The cuts: which clip or card plays when, the caption chips, anchored to narration sentences |
+| `build.py` | Narration → cards → one file per shot → the final MP4, SRT and chapters (`--cut zh` for Bilibili) |
 
 ## Build
 
@@ -26,7 +32,12 @@ python -m venv video\.venv
 video\.venv\Scripts\python -m pip install playwright pillow
 video\.venv\Scripts\python -m playwright install chromium
 video\.venv\Scripts\python video\build.py            # --vo to regenerate the narration, --only S05 to redo shots
+video\.venv\Scripts\python video\build.py --cut zh   # the Bilibili cut
 ```
+
+Recordings live in `video/build/caps` (English UI, and pages that look the same in both cuts: GitHub, Mermaid, R03a's
+raw EPUB page) and `video/build/caps_zh` (Chinese UI). The Bilibili cut looks in `caps_zh` first, then `caps`; anything
+in its `todo` list must be in `caps_zh`, or it is drawn as a placeholder.
 
 `build.py` reuses the captures in `video/build/caps`. Change a line in `docs/vo_en.txt` → `build.py --vo`: cuts and
 card timings follow the new sentence times, since `shots.json` anchors to sentences (`s2` = start of sentence 2).
@@ -44,13 +55,40 @@ card timings follow the new sentence times, since `shots.json` anchors to senten
    the token), downloads the book and records R08ph and R09–R11. It was assembled from steps that each worked
    when the first cut was made, but has not been run end to end yet.
 
+## The Bilibili cut: what's recorded, what waits
+
+Done (UI-independent): narration and timings, the Chinese cards (S01–S04, S09, S10, end card), the phone shots in
+Chinese (R08ph, R09–R11 in `caps_zh`), and the shared GitHub/Mermaid/R03a footage. Waiting for the new web UI: R02,
+R03b, R04, R05a/R05b and the Sigil stills of 《呐喊》 (R05s1/R05s2), R06, R07, R08pc, and R12 in case the API changes.
+When the UI is done, record them into `caps_zh` with the page in 简体中文 and 《呐喊》 as the book (the footnote
+split R03 keeps the English Standard Ebooks book, as the doc says), then `build.py --cut zh`.
+
+Chinese phone shots, from scratch (server running as in step 1 below, emulator booted):
+
+```
+video\.venv\Scripts\python -I video\make_book_zh.py      # needs build/book_zh/dl/27166-0.txt from a Gutenberg mirror
+video\.venv\Scripts\python video\load_book.py video\build\book_zh\nahan.epub --voice zf_001 --chapters 1-3
+adb root & adb shell "setprop persist.sys.locale zh-Hans-CN; setprop ctl.restart zygote"
+video\.venv\Scripts\python video\capture_phone.py --lang zh
+```
+
+The `promo` AVD keeps the Chinese system language. Before English takes, switch it back:
+`adb root & adb shell "setprop persist.sys.locale en-US; setprop ctl.restart zygote"`.
+While any placeholder is used, the output is named `epub2ear-bilibili-zh-draft.*`. The phone's book was converted with
+`zf_001` (the server lists only v1.1-zh voices once that model is installed); the narration is `zm_yunxi`. Neither is
+heard in the cut, which has no app audio. Words to check by ear in the Chinese narration: "E pub to ear", ZXing,
+FastAPI, GitHub Actions, APK.
+
 ## Known gaps
 
 - No music. The end screen (S12, 15 s) is silent; add a licensed track there if you want one.
 - S08 doesn't show a camera scan: the emulator's virtual camera couldn't be aimed at the QR code, so the phone was
   paired by pasting the link off-camera. The cut shows the blurred QR code → the library appearing → the ZeroTier
   switch.
-- The phone is an emulator: stock AOSP lock screen, and an emulator notice ("Serial console enabled") is visible
-  in the quick-settings shot (R11).
+- The phone is an emulator: stock AOSP lock screen. In the YouTube cut an emulator notice ("Serial console enabled")
+  is visible in the quick-settings shot (R11). `capture_phone.py` now opens quick settings directly, which keeps it
+  out (the Chinese R11 is clean), but the English R11 hasn't been re-recorded.
+- 《呐喊》's paragraphs are rebuilt from Gutenberg's hard-wrapped text; a paragraph that ends exactly at the wrap width
+  runs into the next one (rare, and only visible in the player).
 - The Sigil clips are stills of Sigil's window before and after the edit; the edit itself was scripted.
 - The narration has not been checked by ear here. Words to listen for: ZXing, four-oh-one, de-Googled.

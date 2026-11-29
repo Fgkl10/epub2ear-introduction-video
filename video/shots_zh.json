@@ -1,0 +1,124 @@
+{
+  "_doc": [
+    "The Bilibili cut, same format as shots.json. Captures are looked up in build/caps_zh first (UI in Simplified Chinese),",
+    "then build/caps (pages that look the same in both cuts: GitHub, the Mermaid page, R03a's raw EPUB page).",
+    "A capture listed in 'todo' that doesn't exist yet is drawn as a labelled placeholder (cards/todo.html)."
+  ],
+  "script": "vo_zh.txt",
+  "voice": "zm_yunxi",
+  "vo": "vo_zh",
+  "name": "epub2ear-bilibili-zh",
+  "caps": ["caps_zh", "caps"],
+  "captions": {"E pub to ear": "epub2ear"},
+  "todo": {
+    "R02": "「清洗」标签页：上传《呐喊》，等它清洗完",
+    "R03b": "清洗后的章节正文（和 R03a 同一章，脚注号消失）",
+    "R04": "审核页：清洗报告、「需要人工检查」、展开一章",
+    "R05a": "下载清洗后的 .std.epub",
+    "R05s1": "Sigil 打开《呐喊》（改之前）",
+    "R05s2": "Sigil 里改好一处（改之后）",
+    "R05b": "传回网页，显示「已编辑」",
+    "R06": "「转换」标签页：选语言、选声音、▶ 试听",
+    "R07": "勾一章 → 批准并转换 → 取消 → 再批准，进度接着走",
+    "R08pc": "网页二维码（打码）和「其他地址」里的 ZeroTier",
+    "R12": "localhost:8000/docs 接口文档（等新版 API 定了再录）"
+  },
+  "lead": 0.15,
+  "tail": 0.35,
+  "shots": [
+    {"id": "S01", "title": "开场", "segments": [
+      {"src": "R10", "from": 0.6, "layout": "phone", "to": 3.0},
+      {"src": "R09", "from": 0.5, "layout": "phone", "to": "s1+1.9"},
+      {"src": "card:zh-cold", "params": {"a": "s1+2.0", "b": "s2"}}
+    ], "overlays": [
+      {"chips": ["锁屏也在读"], "pos": "right", "at": 0.5, "to": 2.9},
+      {"chips": ["*读到哪句，亮哪句"], "pos": "right", "at": 3.2, "to": "s1+1.8"}
+    ]},
+    {"id": "S02", "title": "起因", "segments": [
+      {"src": "card:zh-why", "params": {"a": "s1+0.2", "b": "s1+3.6", "c": "s1+5.2"}}
+    ]},
+    {"id": "S03", "title": "痛点：脚注", "segments": [
+      {"src": "card:zh-footnote", "params": {"q": "s1+2.0"}, "to": "s0+3.2"},
+      {"src": "R03a", "from": 0.8, "layout": "web", "to": "s1+1.9"},
+      {"src": "card:zh-footnote"}
+    ], "overlays": [
+      {"chips": ["*真实的 EPUB：每个红框都是注释标记"], "pos": "bottom", "at": "s0+3.4", "to": "s1+1.8"}
+    ]},
+    {"id": "S04", "title": "一句话介绍", "segments": [
+      {"src": "card:zh-how", "params": {"a": "s1", "b": "s1+3.4", "c": "s1+6.9"}}
+    ]},
+    {"id": "S05", "title": "清洗流程", "segments": [
+      {"src": "R02", "from": 0.4, "layout": "web", "to": "s2"},
+      {"src": ["R03a", "R03b"], "from": 0, "speed": 0.62, "layout": "split"}
+    ], "overlays": [
+      {"chips": ["EPUB", "PDF", "TXT", "*扫描版 PDF：OCR（目前仅英文）"], "pos": "bottom", "at": "s1", "to": "s2-0.1"},
+      {"chips": ["原文"], "pos": "tl", "at": "s2+0.2"},
+      {"chips": ["*清洗后"], "pos": "tr", "at": "s2+0.2"},
+      {"chips": ["✓脚注标记：删", "✓脚注段落：删", "✓页码页眉：删"], "pos": "bottom", "at": "s2+0.8", "to": "s3-0.1"},
+      {"chips": ["*宁可少切，也不乱切"], "pos": "bottom", "at": "s3"}
+    ]},
+    {"id": "S06", "title": "审核和 Sigil", "segments": [
+      {"src": "R04", "from": 0.5, "speed": 1.3, "layout": "web", "to": "s1"},
+      {"src": "R05a", "from": 1.0, "speed": 2, "layout": "web", "to": "s1+1.6"},
+      {"src": "R05s1", "from": 0, "layout": "web", "to": "s1+2.8"},
+      {"src": "R05s2", "from": 0, "layout": "web", "to": "s1+4.0"},
+      {"src": "R05b", "from": 0.5, "speed": 1.4, "layout": "web"}
+    ], "overlays": [
+      {"chips": ["*先审核，再转换"], "pos": "bottom", "at": 0.4, "to": "s1-0.1"},
+      {"chips": ["Sigil：开源 EPUB 编辑器"], "pos": "bottom", "at": "s1+1.7"}
+    ]},
+    {"id": "S07", "title": "转换", "segments": [
+      {"src": "R06", "from": 1.2, "speed": 2.3, "layout": "web", "to": "s1"},
+      {"src": "R07", "from": 0, "speed": 7.3, "layout": "web"}
+    ], "overlays": [
+      {"chips": ["中英文都支持，繁体书也行", "*▶ 试听"], "pos": "bottom", "at": 0.3, "to": "s1-0.1"},
+      {"chips": ["先转一章试试"], "pos": "bottom", "at": "s1+0.1", "to": "s2-0.1"},
+      {"chips": ["*取消 → 续转", "转好的句子有缓存"], "pos": "bottom", "at": "s2"}
+    ]},
+    {"id": "S08", "title": "扫码配对和 ZeroTier", "segments": [
+      {"src": "R08pc", "from": 0.3, "layout": "zoom", "crop": [1060, 0, 760, 428], "to": "s1"},
+      {"src": "R08ph", "from": 0, "layout": "phone", "to": "s2"},
+      {"src": "R08pc", "from": 2.4, "layout": "web"}
+    ], "overlays": [
+      {"chips": ["二维码已打码：里面有访问令牌"], "pos": "bottom", "at": 0.3, "to": "s1-0.1"},
+      {"chips": ["*扫码 = 地址 + 令牌"], "pos": "right", "at": "s1+0.2", "to": "s2-0.1"},
+      {"chips": ["*AP 隔离？上 ZeroTier"], "pos": "bottom", "at": "s2"}
+    ]},
+    {"id": "S09", "title": "听书", "segments": [
+      {"src": "R09", "from": 0, "layout": "phone", "to": "s1"},
+      {"src": "card:zh-sync", "params": {"o": "s1", "a": "s1+5.0"}, "to": "s2"},
+      {"src": "R09", "from": 8.6, "layout": "phone", "to": "s3"},
+      {"src": "R10", "from": 1.0, "layout": "phone", "to": "s3+2.6"},
+      {"src": "R09", "from": 22.6, "speed": 1.2, "layout": "phone"}
+    ], "overlays": [
+      {"chips": ["*逐句高亮"], "pos": "right", "at": 0.4, "to": "s1-0.1"},
+      {"chips": ["点句跳转"], "pos": "right", "at": "s2+0.2", "to": "s3-0.1"},
+      {"chips": ["锁屏可控", "后台播放"], "pos": "right", "at": "s3", "to": "s3+2.5"},
+      {"chips": ["倍速", "*睡眠定时：播完本章"], "pos": "right", "at": "s3+2.7"}
+    ]},
+    {"id": "S10", "title": "给程序员的亮点", "segments": [
+      {"src": "R11", "from": 0.8, "layout": "phone", "to": "s2"},
+      {"src": "card:zh-stack", "params": {"o": "s2", "a": "s2+2.4"}, "to": "s3"},
+      {"src": "R12", "from": 0.5, "layout": "web", "to": "s4"},
+      {"src": "R13a", "from": 0.5, "layout": "web", "to": "s4+2.6"},
+      {"src": "R13b", "from": 0.5, "layout": "web", "to": "s4+5.0"},
+      {"src": "MER", "from": 0.5, "layout": "web"}
+    ], "overlays": [
+      {"chips": ["*飞行模式：照样播放"], "pos": "right", "at": "s0+1.0", "to": "s1-0.1"},
+      {"chips": ["无云端 · 无账号", "*书不离开你的设备"], "pos": "right", "at": "s1", "to": "s2-0.1"},
+      {"chips": ["FastAPI + OpenAPI", "*网页只走公开接口"], "pos": "bottom", "at": "s3+0.2", "to": "s4-0.1"},
+      {"chips": ["*CI：200+ 测试 → 自动出签名 APK"], "pos": "bottom", "at": "s4+0.2"}
+    ]},
+    {"id": "S11", "title": "结尾", "segments": [
+      {"src": "R14", "from": 0, "layout": "web"}
+    ], "overlays": [
+      {"chips": ["`github.com/Fgkl10/epub2ear"], "pos": "bottom", "big": true, "at": 0.4},
+      {"chips": ["MIT 开源"], "pos": "tl", "at": 0.8},
+      {"chips": ["*⭐ Star 一下", "装上试试", "有问题提 issue"], "pos": "tr", "at": "s1+2.0", "to": "s2-0.1"},
+      {"chips": ["*一键三连", "下期见"], "pos": "tr", "at": "s2"}
+    ]},
+    {"id": "S12", "title": "片尾", "length": 6, "silent": true, "segments": [
+      {"src": "card:zh-end"}
+    ]}
+  ]
+}

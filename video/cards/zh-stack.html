@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>技术栈</title><link rel="stylesheet" href="base.css">
+<style>
+  .wrap { position: absolute; inset: 0; padding: 80px 90px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; align-content: center; }
+  .col { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 30px 30px 34px; }
+  .col h3 { font-size: 26px; font-weight: 700; margin-bottom: 22px; }
+  .item { font-size: 24px; padding: 14px 0; border-top: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+  .item b { color: var(--fg); }
+  .col.hot { animation: in .45s cubic-bezier(.2,.7,.2,1) forwards, hot .4s forwards;
+             animation-delay: var(--at), calc(var(--at) + .5s); }
+  @keyframes hot { to { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79,140,255,.25); } }
+  .no { color: var(--red); }
+  .ok { color: var(--ok); }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="col in" data-at="o+0.1"><h3>🖥️ 电脑</h3>
+    <div class="item"><b>Python</b> · 只在本地</div>
+    <div class="item"><b>FastAPI</b> + <b>OpenAPI</b></div>
+    <div class="item"><b>Kokoro-82M</b> · 用你的显卡</div></div>
+  <div class="col in hot" data-at="o+0.3"><h3>📱 安卓</h3>
+    <div class="item"><b>Kotlin</b></div>
+    <div class="item"><b>Jetpack Compose</b></div>
+    <div class="item"><b>Media3</b> 播放器</div></div>
+  <div class="col in hot" data-at="a"><h3>🔓 无谷歌服务</h3>
+    <div class="item in" data-at="o+0.5"><span class="no">✕</span> 谷歌框架 / Play 服务</div>
+    <div class="item in" data-at="a"><span class="ok">✓</span> 扫码用 <b>ZXing</b></div>
+    <div class="item in" data-at="a+1.2"><span class="ok">✓</span> 没有谷歌框架的手机也能装</div></div>
+</div>
+<script src="params.js"></script>
+</body></html>

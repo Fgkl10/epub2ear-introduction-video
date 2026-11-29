@@ -35,20 +35,21 @@ def key(code: int | str, pause: float = 0.6) -> None:
     time.sleep(pause)
 
 
-def find(text: str) -> tuple[int, int, int, int] | None:
-    """Bounds (x1, y1, x2, y2) of the first on-screen node whose text or description contains `text`."""
+def find(text: str, exact: bool = False) -> tuple[int, int, int, int] | None:
+    """Bounds (x1, y1, x2, y2) of the first on-screen node whose text or description contains (or is) `text`."""
     import html
     import re
     sh("uiautomator dump /sdcard/ui.xml")
     xml = sh("cat /sdcard/ui.xml")
     for m in re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-        if text in html.unescape(m.group(1)):
+        t = html.unescape(m.group(1))
+        if (t == text) if exact else (text in t):
             return tuple(int(v) for v in m.groups()[1:])
     return None
 
 
-def tap_text(text: str, pause: float = 0.6, at: str = "center") -> bool:
-    b = find(text)
+def tap_text(text: str, pause: float = 0.6, at: str = "center", exact: bool = False) -> bool:
+    b = find(text, exact)
     if not b:
         return False
     x1, y1, x2, y2 = b
@@ -65,8 +66,8 @@ def screencap(out: Path) -> Path:
 class Recording:
     """`with Recording("R09", 30): ...` runs screenrecord while the block drives the phone, then pulls the file."""
 
-    def __init__(self, name: str, limit: int = 60):
-        self.name, self.limit = name, limit
+    def __init__(self, name: str, limit: int = 60, dest: Path = CAPS):
+        self.name, self.limit, self.dest = name, limit, dest
         self.remote = f"/sdcard/{name}.mp4"
 
     def __enter__(self):
@@ -81,7 +82,8 @@ class Recording:
         adb("shell", "pkill -INT screenrecord", check=False)
         self.proc.wait(timeout=30)
         time.sleep(1.5)  # let it finish writing the file
-        out = CAPS / f"{self.name}.mp4"
+        self.dest.mkdir(parents=True, exist_ok=True)
+        out = self.dest / f"{self.name}.mp4"
         adb("pull", self.remote, str(out))
         print(f"  {out.name}")
         return False

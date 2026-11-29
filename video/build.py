@@ -1,6 +1,7 @@
-"""Assemble the YouTube cut from shots.json: narration, captures, cards and caption chips -> out/*.mp4 + .srt.
+"""Assemble a cut from its shots file: narration, captures, cards and caption chips -> out/*.mp4 + .srt.
 
-    video\\.venv\\Scripts\\python video\\build.py              # everything (narration only if missing)
+    video\\.venv\\Scripts\\python video\\build.py              # the YouTube cut (shots.json; narration only if missing)
+    video\\.venv\\Scripts\\python video\\build.py --cut zh    # the Bilibili cut (shots_zh.json)
     video\\.venv\\Scripts\\python video\\build.py --vo         # regenerate the narration first
     video\\.venv\\Scripts\\python video\\build.py --only S05   # rebuild some shots, then re-join
 
@@ -15,21 +16,38 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 import urllib.parse
 from pathlib import Path
 
 from playwright.async_api import async_playwright
 
-from env import APP_PY, BUILD, CAPS, OUT, REPO, VIDEO, app_env
+from env import APP_PY, BUILD, OUT, REPO, VIDEO, app_env
 from recorder import record
 
-VOICE = "af_heart"
+CUTS = {"en": "shots.json", "zh": "shots_zh.json"}
+# Per-cut settings, from the shots file (defaults are the YouTube cut's); set in main().
+CFG = {"script": "vo_en.txt", "voice": "af_heart", "vo": "vo_en", "name": "epub2ear-youtube-en", "caps": ["caps"],
+       "captions": {"e-pub to ear": "epub2ear"}, "todo": {}}
 VO = BUILD / "vo_en"
 CARDS = VIDEO / "cards"
 RENDER = BUILD / "render"  # rendered cards, overlays, shots
 W, H, FPS = 1920, 1080, 30
 PHONE = (735, 40, 450, 1000)  # where a phone recording goes; matches cards/phoneframe.html
-NAME = "epub2ear-youtube-en"
+
+
+def capture(src: str) -> Path | None:
+    """The recording for src, or None if it doesn't exist yet. Recordings listed in the cut's 'todo' count only when
+    they are in its first (language-specific) folder; the rest may come from any of its folders."""
+    dirs = CFG["caps"][:1] if src in CFG["todo"] else CFG["caps"]
+    return next((BUILD / d / f"{src}.mp4" for d in dirs if (BUILD / d / f"{src}.mp4").exists()), None)
+
+
+def todo_path(src: str) -> Path:
+    what = CFG["todo"].get(src, "")
+    key = hashlib.sha1(json.dumps([src, what, hashlib.sha1((CARDS / "todo.html").read_bytes()).hexdigest()],
+                                  ensure_ascii=False).encode()).hexdigest()[:10]
+    return RENDER / f"todo-{src}-{key}.png"
 
 
 def run(cmd: list[str], **kw) -> None:
@@ -40,7 +58,7 @@ def run(cmd: list[str], **kw) -> None:
 def narration(force: bool) -> None:
     if not force and all((VO / f"S{i:02d}.json").exists() for i in range(1, 12)):
         return
-    run([str(APP_PY), str(REPO / "docs" / "make_vo.py"), str(REPO / "docs" / "vo_en.txt"), "--voice", VOICE,
+    run([str(APP_PY), str(REPO / "docs" / "make_vo.py"), str(REPO / "docs" / CFG["script"]), "--voice", CFG["voice"],
          "--out", str(VO), "--timings"], env=app_env())
 
 
@@ -83,11 +101,12 @@ def overlay_path(ov: dict) -> Path:
     return RENDER / f"ov-{key}.png"
 
 
-async def render_assets(cards: list[tuple[str, dict, float, Path]], overlays: list[dict]) -> None:
+async def render_assets(cards: list[tuple[str, dict, float, Path]], overlays: list[dict], missing: list[str]) -> None:
     todo_cards = [c for c in cards if not c[3].exists()]
     todo_ov = [o for o in overlays if not overlay_path(o).exists()]
+    todo_caps = [m for m in missing if not todo_path(m).exists()]
     frame = RENDER / "phoneframe.png"
-    if not (todo_cards or todo_ov or not frame.exists()):
+    if not (todo_cards or todo_ov or todo_caps or not frame.exists()):
         return
     async with async_playwright() as p:
         browser = await p.chromium.launch()
@@ -103,6 +122,13 @@ async def render_assets(cards: list[tuple[str, dict, float, Path]], overlays: li
             await page.evaluate("document.fonts.ready")
             await page.wait_for_timeout(150)
             await page.screenshot(path=str(overlay_path(ov)), omit_background=True)
+        for src in todo_caps:
+            why = "等新版网页界面做好再录" if CFG["vo"] == "vo_zh" else "Waiting for the new web UI"
+            await page.goto((CARDS / "todo.html").as_uri() + "?" + urllib.parse.urlencode(
+                {"id": f"{src} · 待录", "what": CFG["todo"].get(src, src), "why": why}))
+            await page.evaluate("document.fonts.ready")
+            await page.wait_for_timeout(200)
+            await page.screenshot(path=str(todo_path(src)))
         for name, params, length, out in todo_cards:
             print(f"  card {name} ({length:.1f} s)")
             await page.goto((CARDS / f"{name}.html").as_uri() + "?" + urllib.parse.urlencode(
@@ -175,15 +201,18 @@ def build_shot(shot: dict, clock: Clock, out: Path) -> None:
             graph.append(f"[{idx}:v]trim=start={a:.3f}:duration={dur:.3f},setpts=PTS-STARTPTS,fps={FPS},"
                          f"tpad=stop_mode=clone:stop_duration=60,trim=duration={dur:.3f},"
                          f"scale={W}:{H},setsar=1,format=yuv420p[v{k}]")
+        elif missing := next((x for x in ([src] if isinstance(src, str) else src) if not capture(x)), None):
+            idx = add_input(["-loop", "1", "-framerate", str(FPS), "-t", f"{dur:.3f}", "-i", str(todo_path(missing))])
+            graph.append(f"[{idx}:v]scale={W}:{H}:flags=lanczos,setsar=1,format=yuv420p[v{k}]")
         elif isinstance(src, list):
-            ia = add_input(["-i", str(CAPS / f"{src[0]}.mp4")])
-            ib = add_input(["-i", str(CAPS / f"{src[1]}.mp4")])
+            ia = add_input(["-i", str(capture(src[0]))])
+            ib = add_input(["-i", str(capture(src[1]))])
             f, _ = seg_filter(ia, seg, seg.get("from", 0), dur, None)
             graph.append(f.replace("{B}", str(ib)).replace(f"[v{ia}]", f"[v{k}]"))
         else:
             if seg.get("layout") == "phone":  # a filter input is used once, so each phone segment gets its own frame
                 frame_in = add_input(["-loop", "1", "-framerate", str(FPS), "-i", str(RENDER / "phoneframe.png")])
-            idx = add_input(["-i", str(CAPS / f"{src}.mp4")])
+            idx = add_input(["-i", str(capture(src))])
             f, _ = seg_filter(idx, seg, seg.get("from", 0), dur, frame_in)
             graph.append(f.replace(f"[v{idx}]", f"[v{k}]"))
         labels.append(f"[v{k}]")
@@ -220,13 +249,39 @@ def srt_time(t: float) -> str:
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
+def cues(text: str, a: float, b: float) -> list[tuple[str, float, float]]:
+    """One caption per sentence; long Chinese sentences are split at commas, timed by their share of characters."""
+    if not re.search(r"[\u4e00-\u9fff]", text) or len(text) <= 22:
+        return [(text, a, b)]
+    parts, cur = [], ""
+    for piece in re.split(r"(?<=[，；：])", text):
+        quoted = cur.count("“") > cur.count("”")  # never break inside a quotation
+        if cur and len(cur) + len(piece) > 22 and not quoted:
+            parts.append(cur)
+            cur = ""
+        cur += piece
+    parts.append(cur)
+    out, t, n = [], a, sum(len(p) for p in parts)
+    for p in parts:
+        d = (b - a) * len(p) / n
+        out.append((p.rstrip("，；："), t, t + d))
+        t += d
+    return out
+
+
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    global VO
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--cut", choices=list(CUTS), default="en", help="en: YouTube (shots.json), zh: Bilibili (shots_zh.json)")
     ap.add_argument("--vo", action="store_true", help="regenerate the narration")
     ap.add_argument("--only", help="comma-separated shots to rebuild (others are reused)")
     args = ap.parse_args()
 
-    spec = json.loads((VIDEO / "shots.json").read_text(encoding="utf-8"))
+    spec = json.loads((VIDEO / CUTS[args.cut]).read_text(encoding="utf-8"))
+    CFG.update({k: spec[k] for k in CFG if k in spec})
+    VO = BUILD / CFG["vo"]
+    NAME = CFG["name"]
     RENDER.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     narration(args.vo)
@@ -243,18 +298,27 @@ def main() -> None:
             params = {p: c.t(v) for p, v in raw.items()}
             cards.append((src[5:], params, c.length, card_path(src[5:], params, c.length)))
         overlays += s.get("overlays", [])
-    asyncio.run(render_assets(cards, overlays))
+    srcs = [x for s in shots for seg in s["segments"] for x in ([seg["src"]] if isinstance(seg["src"], str) else seg["src"])
+            if not x.startswith("card:")]
+    missing = sorted({x for x in srcs if not capture(x)})
+    unknown = [x for x in missing if x not in CFG["todo"]]
+    if unknown:
+        raise SystemExit(f"missing recordings: {', '.join(unknown)}")
+    if missing:  # a cut with placeholder slates is a draft: say so in its file names, so it isn't uploaded by mistake
+        print(f"placeholders for: {', '.join(missing)}")
+        NAME += "-draft"
+    asyncio.run(render_assets(cards, overlays, missing))
 
     only = set(args.only.split(",")) if args.only else None
     parts = []
     for s in shots:
-        out = RENDER / f"shot-{s['id']}.mkv"
+        out = RENDER / f"shot-{args.cut}-{s['id']}.mkv"
         if not out.exists() or only is None or s["id"] in only:
             build_shot(s, clocks[s["id"]], out)
         parts.append(out)
 
     # join (all shots share codec settings), then normalise loudness for YouTube (-14 LUFS)
-    lst = RENDER / "shots.txt"
+    lst = RENDER / f"shots-{args.cut}.txt"
     lst.write_text("".join(f"file '{p.as_posix()}'\n" for p in parts), encoding="utf-8")
     final = OUT / f"{NAME}.mp4"
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
@@ -265,14 +329,17 @@ def main() -> None:
     srt, chapters, t0, n = [], [], 0.0, 1
     for s in shots:
         c = clocks[s["id"]]
-        chapters.append((t0, s["title"]))
+        chapters.append((t0, s["title"], s.get("silent")))
         for x in c.sentences:
-            text = x["text"].replace("e-pub to ear", "epub2ear")
-            srt.append(f"{n}\n{srt_time(t0 + c.lead + x['start'])} --> {srt_time(t0 + c.lead + x['end'])}\n{text}\n")
-            n += 1
+            text = x["text"]
+            for said, shown in CFG["captions"].items():
+                text = text.replace(said, shown)
+            for line, a, b in cues(text, t0 + c.lead + x["start"], t0 + c.lead + x["end"]):
+                srt.append(f"{n}\n{srt_time(a)} --> {srt_time(b)}\n{line}\n")
+                n += 1
         t0 += c.length
     (OUT / f"{NAME}.srt").write_text("\n".join(srt), encoding="utf-8")
-    chap = "\n".join(f"{int(t // 60)}:{int(t % 60):02d} {title}" for t, title in chapters if title != "End screen")
+    chap = "\n".join(f"{int(t // 60)}:{int(t % 60):02d} {title}" for t, title, silent in chapters if not silent)
     (OUT / f"{NAME}.chapters.txt").write_text(chap + "\n", encoding="utf-8")
     print(f"\n{final}  ({t0:.1f} s)\n\nChapters:\n{chap}")
 

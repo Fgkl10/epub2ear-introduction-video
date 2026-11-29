@@ -1,5 +1,5 @@
 /* Shared look for the video's cards and caption overlays. Cards are recorded at 1536x864 CSS px (x1.25 = 1080p). */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=block');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;600&display=block');
 
 :root {
   --bg: #0f1216;
@@ -20,10 +20,11 @@ html, body { width: 1536px; height: 864px; overflow: hidden; }
 body {
   background: radial-gradient(1200px 700px at 30% 20%, #18202b 0%, var(--bg) 60%);
   color: var(--fg);
-  font-family: Inter, 'Segoe UI', sans-serif;
+  font-family: Inter, 'Noto Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+.mono { font-family: 'JetBrains Mono', Consolas, 'Noto Sans SC', monospace; }
+.serif-zh { font-family: 'Noto Serif SC', 'SimSun', serif; }
 .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
 
 /* Animations wait while the page loads; the renderer removes .hold when recording starts, so t=0 is the first frame. */

@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>痛点：脚注</title><link rel="stylesheet" href="base.css">
+<style>
+  .page { position: absolute; left: 50%; top: 40px; width: 720px; height: 784px; transform: translateX(-50%);
+          background: var(--paper); color: var(--ink); border-radius: 6px; padding: 46px 64px;
+          font-family: 'Source Serif 4', Georgia, serif; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .run { display: flex; justify-content: space-between; font-size: 15px; letter-spacing: 2px; color: #7a7266; }
+  .body { margin-top: 30px; font-size: 21px; line-height: 1.62; text-align: justify; hyphens: auto; }
+  .body p + p { text-indent: 1.4em; }
+  sup { font-size: 13px; }
+  .notes { position: absolute; left: 64px; right: 64px; bottom: 74px; border-top: 1px solid #b9b0a1; padding-top: 12px;
+           font-size: 15px; line-height: 1.5; color: #4b453c; }
+  .pno { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 16px; color: #7a7266; }
+  .box { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 2px; opacity: 1; animation: blink .5s ease 2; animation-delay: var(--at, 0s); }
+  .box-area { outline: 3px solid var(--red); outline-offset: 6px; }
+  @keyframes blink { 50% { outline-color: transparent; } }
+  .reveal { outline-color: transparent; animation: show .3s forwards; animation-delay: var(--at, 0s); }
+  @keyframes show { to { outline-color: var(--red); } }
+  .dim { position: absolute; inset: 0; background: rgba(10,12,15,.86); opacity: 0; animation: in .35s forwards; animation-delay: var(--at); }
+  .quote { font-family: 'Noto Serif SC', serif; font-size: 76px; position: relative; display: inline-block; }
+  .strike { position: absolute; left: -12px; right: -12px; top: 52%; height: 8px; background: var(--red); border-radius: 4px;
+            transform: scaleX(0); transform-origin: left; animation: strike .5s cubic-bezier(.6,0,.2,1) forwards; animation-delay: var(--at); }
+  @keyframes strike { to { transform: scaleX(1); } }
+  .gone { margin-top: 34px; font-size: 40px; font-weight: 700; color: var(--muted); }
+</style></head>
+<body>
+<div class="page">
+  <div class="run"><span class="reveal box" data-at="1.0">THE PRINCE</span><span class="reveal box" data-at="1.0">CHAPTER XII</span></div>
+  <div class="body">
+    <p>I say, therefore, that the arms with which a prince defends his state are either his own, or they are mercenaries, auxiliaries, or mixed.<sup class="reveal box" data-at="0.4">1</sup> Mercenaries and auxiliaries are useless and dangerous; and if one holds his state based on these arms, he will stand neither firm nor safe.<sup class="reveal box" data-at="0.4">2</sup></p>
+    <p>Thus it was that Charles, King of France, was allowed to seize Italy with chalk in hand;<sup class="reveal box" data-at="0.4">3</sup> and he who told us that our sins were the cause of it told the truth, but they were not the sins he imagined, but those which I have related.</p>
+    <p>I wish to demonstrate further the infelicity of these arms. The mercenary captains are either capable men or they are not; if they are, you cannot trust them, because they always aspire to their own greatness.<sup class="reveal box" data-at="0.4">4</sup></p>
+  </div>
+  <div class="notes reveal box-area box" data-at="1.6">
+    1. See Chapter XIII on auxiliaries.<br>
+    2. Cf. <i>Discourses</i>, II.20.<br>
+    3. With chalk in hand: the French marked billets in chalk; see p. 120.<br>
+    4. Francesco Sforza; see note 9.
+  </div>
+  <div class="pno"><span class="reveal box" data-at="1.0">120</span></div>
+</div>
+<div class="dim" data-at="q"></div>
+<div class="center" style="pointer-events:none">
+  <div>
+    <div class="quote in" data-at="q">“注释三，参见第 120 页……”<span class="strike" data-at="q+2.0"></span></div>
+    <div class="gone in" data-at="q+2.3">？？？ 直接出戏</div>
+  </div>
+</div>
+<script src="params.js"></script>
+</body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>逐句时间戳</title><link rel="stylesheet" href="base.css">
+<style>
+  .wrap { position: absolute; inset: 0; padding: 70px 90px; }
+  h2 { font-size: 40px; font-weight: 800; letter-spacing: -.5px; }
+  h2 span { color: var(--accent2); }
+  .rows { margin-top: 70px; display: flex; flex-direction: column; gap: 22px; }
+  .row { display: grid; grid-template-columns: 560px 60px 210px 60px 1fr; align-items: center; }
+  .s { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; font-family: 'Source Serif 4', Georgia, serif; font-size: 21px; line-height: 1.35; }
+  .arr { text-align: center; color: #4b5563; font-size: 28px; }
+  .tts { text-align: center; border-radius: 14px; padding: 18px 10px; font-weight: 700; font-size: 20px; background: rgba(79,140,255,.14); border: 1px solid var(--accent); }
+  .wave { height: 46px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--accent2) 0 3px, transparent 3px 7px);
+          clip-path: polygon(0 40%, 8% 20%, 15% 55%, 24% 10%, 33% 60%, 41% 25%, 50% 50%, 58% 15%, 67% 65%, 76% 30%, 85% 55%, 93% 20%, 100% 45%, 100% 60%, 93% 80%, 85% 45%, 76% 70%, 67% 35%, 58% 85%, 50% 50%, 41% 75%, 33% 40%, 24% 90%, 15% 45%, 8% 80%, 0 60%); }
+  .ms { font-size: 18px; color: var(--muted); margin-top: 8px; }
+  .ms b { color: var(--fg); font-weight: 600; }
+  .json { position: absolute; right: 90px; bottom: 70px; width: 610px; background: #0a0d11; border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; font-size: 18px; line-height: 1.6; color: #c9d1d9; }
+  .json .k { color: var(--accent2); } .json .n { color: #f0b46a; } .json .c { color: #6b7685; }
+  .badge { position: absolute; left: 90px; bottom: 84px; }
+  .badge .chip { font-size: 28px; padding: 14px 26px; }
+</style></head>
+<body>
+<div class="wrap">
+  <h2 class="in" data-at="o+0">一句进去，<span>一段音频出来</span></h2>
+  <div class="rows">
+    <div class="row in" data-at="o+0.5"><div class="s serif-zh">今天晚上，很好的月光。</div><div class="arr">→</div><div class="tts">Kokoro TTS</div><div class="arr">→</div><div><div class="wave" style="width:55%"></div><div class="ms">start_ms <b>61 825</b> · end_ms <b>65 425</b></div></div></div>
+    <div class="row in" data-at="o+1.4"><div class="s serif-zh">我不见他，已是三十多年；今天见了，精神分外爽快。</div><div class="arr">→</div><div class="tts">Kokoro TTS</div><div class="arr">→</div><div><div class="wave" style="width:90%"></div><div class="ms">start_ms <b>65 425</b> · end_ms <b>71 225</b></div></div></div>
+  </div>
+</div>
+<div class="json mono in" data-at="o+3.6">
+  <div class="c">// book.json（狂人日记）</div>
+  <div>{ <span class="k">"i"</span>: <span class="n">12</span>, <span class="k">"p"</span>: <span class="n">3</span>, <span class="k">"text"</span>: "今天晚上，很好的月光。",</div>
+  <div>&nbsp;&nbsp;<span class="k">"start_ms"</span>: <span class="n">61825</span>, <span class="k">"end_ms"</span>: <span class="n">65425</span> },</div>
+  <div>{ <span class="k">"i"</span>: <span class="n">13</span>, <span class="k">"p"</span>: <span class="n">4</span>, <span class="k">"text"</span>: "我不见他，…", …</div>
+</div>
+<div class="badge"><div class="chip accent pop" data-at="a">✓ 不用再做对齐</div></div>
+<script src="params.js"></script>
+</body></html>

@@ -11,7 +11,8 @@ from pathlib import Path
 VIDEO = Path(__file__).resolve().parent
 REPO = VIDEO.parent
 BUILD = VIDEO / "build"
-CAPS = BUILD / "caps"  # raw recordings, R01.webm ...
+CAPS = BUILD / "caps"  # raw recordings, R01.mp4 ... (English UI; also the language-neutral ones)
+CAPS_ZH = BUILD / "caps_zh"  # recordings with the UI in Simplified Chinese, for the Bilibili cut
 DATA = BUILD / "data"  # the server's library, drafts, cache and token
 BOOK = BUILD / "book" / "niccolo-machiavelli_the-prince_w-k-marriott.epub"
 OUT = REPO / "out"
