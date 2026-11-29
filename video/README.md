@@ -74,8 +74,7 @@ The `promo` AVD keeps the Chinese system language. Before English takes, switch 
 While any placeholder is used (a recording in `todo` that doesn't exist yet), the output is named
 `epub2ear-bilibili-zh-draft.*`. The phone's book was converted with
 `zf_001` (the server lists only v1.1-zh voices once that model is installed); the narration is `zm_yunxi`. Neither is
-heard in the cut, which has no app audio. Words to check by ear in the Chinese narration: "E pub to ear", ZXing,
-FastAPI, GitHub Actions, APK.
+heard in the cut, which has no app audio. The Chinese narration has been listened to and approved.
 
 ## Music
 
@@ -83,7 +82,7 @@ FastAPI, GitHub Actions, APK.
 90 BPM, pad, plucked arpeggio, bass, light drums, and a bell melody on the end screen. `build.py` renders it to the
 cut's length, builds it up shot by shot (sparse for the story, fuller from "how it works" on), ducks it about 10 dB
 under every sentence, and mixes it about 20 LU under the voice. `build.py --no-music` leaves it out;
-`make_music.py preview.wav` renders a 60 s sample. It has only been checked by measurement, not by ear.
+`make_music.py preview.wav` renders a 60 s sample. It has been listened to and approved in both cuts.
 
 ## Known gaps
 
@@ -98,4 +97,4 @@ under every sentence, and mixes it about 20 LU under the voice. `build.py --no-m
 - In the Bilibili cut, the "cleaned" half of the S05 split (R03b) is the English book on the English page: the doc
   uses the English Standard Ebooks book for the footnote demo, and R03b is shared.
 - The Sigil clips are stills of Sigil's window before and after the edit; the edit itself was scripted.
-- The narration has not been checked by ear here. Words to listen for: ZXing, four-oh-one, de-Googled.
+- The English narration has not been checked by ear yet. Words to listen for: ZXing, four-oh-one, de-Googled.
