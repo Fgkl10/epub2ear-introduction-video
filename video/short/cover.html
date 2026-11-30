@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>epub2ear cover</title><link rel="stylesheet" href="short.css">
+<style>
+  /* Bilibili cover, 1920x1200 (16:10). Everything that matters stays inside x 160-1760 so the 4:3 crop keeps it. */
+  html, body { width: 1920px; height: 1200px; }
+  #bg { inset: 0; }
+  .blob.b1 { left: -200px; top: -500px; }
+  .left { position: absolute; left: 210px; top: 0; bottom: 0; width: 960px; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+  .left .logo { font-size: 104px; margin-bottom: 40px; }
+  .left .big { font-size: 158px; letter-spacing: .02em; line-height: 1.12; }
+  .left .hl .bar { left: -18px; right: -18px; top: 14%; bottom: 4%; background: rgba(79,140,255,.55); }
+  .left .sub { white-space: nowrap; font-size: 52px; font-weight: 700; color: var(--muted); margin-top: 40px; }
+  .left .sub b { color: var(--fg); }
+  .left .chips { position: static; justify-content: flex-start; gap: 22px; margin-top: 60px; }
+  .chip { font-size: 44px; padding: 18px 36px; }
+  .phwrap { left: 1240px; top: 105px; transform: rotate(4deg); }
+  .phone { box-shadow: 0 40px 120px rgba(0,0,0,.6), 0 0 0 2px #2b3440, 0 0 140px rgba(79,140,255,.25); }
+</style></head>
+<body class="zh">
+<div id="cam">
+  <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div id="grid"></div></div>
+  <div class="left">
+    <div class="logo">epub<span class="two">2</span>ear</div>
+    <div class="big">读到哪一句</div>
+    <div class="big"><span class="hl"><span class="bar"></span>就亮哪一句</span></div>
+    <div class="sub">电子书 → <b>有声书</b>，在你自己的电脑上</div>
+    <div class="chips">
+      <span class="chip accent">免费开源</span><span class="chip ok">本地运行</span><span class="chip ok">不上云</span>
+    </div>
+  </div>
+  <div class="phwrap">
+    <div class="phone" style="width:476px;height:1008px"><div class="screen"><img id="shot" alt=""></div></div>
+  </div>
+</div>
+<div id="vig"></div>
+<script>document.getElementById('shot').src = (window.STILLS || '') + 'zh-hl1.png';</script>
+</body></html>
